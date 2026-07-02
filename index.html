@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prachi for Fuse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#08090D;
+    --panel:#12141C;
+    --panel-2:#181B26;
+    --line:#2A2E3B;
+    --orange:#F0431C;
+    --ember:#FF7A45;
+    --text:#F3F1EA;
+    --muted:#8B8F9C;
+    --muted-2:#5B606E;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--text);
+    font-family:'Space Grotesk',sans-serif;
+    overflow-x:hidden;
+  }
+  .display{font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+
+  /* faint blueprint grid */
+  .grid-bg{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(240,67,28,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,67,28,0.05) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 0%, transparent 70%);
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:relative;z-index:10;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:26px 32px;
+    border-bottom:1px solid var(--line);
+  }
+  .nav-tag{font-family:'IBM Plex Mono';font-size:12px;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;}
+  .nav-tag b{color:var(--ember);}
+  .nav-right{font-family:'IBM Plex Mono';font-size:12px;color:var(--muted-2);letter-spacing:0.08em;}
+
+  /* ---------- HERO ---------- */
+  header.hero{position:relative;z-index:1;padding:90px 0 60px;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'IBM Plex Mono';font-size:12.5px;letter-spacing:0.12em;
+    color:var(--ember);text-transform:uppercase;margin-bottom:26px;
+    border:1px solid rgba(240,67,28,0.35);padding:7px 14px;border-radius:2px;
+    background:rgba(240,67,28,0.06);
+  }
+  .eyebrow .dot{width:6px;height:6px;background:var(--orange);border-radius:50%;box-shadow:0 0 10px var(--orange);animation:pulse-dot 1.6s infinite;}
+  @keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:0.25;}}
+
+  h1.display{
+    font-size:clamp(42px,7vw,84px);
+    line-height:0.96;
+    color:var(--text);
+    max-width:920px;
+  }
+  h1.display span{color:var(--orange);}
+  .hero-sub{
+    font-size:18px;line-height:1.6;color:var(--muted);
+    max-width:600px;margin-top:26px;font-weight:400;
+  }
+  .hero-sub b{color:var(--text);font-weight:600;}
+
+  .hero-scope{
+    display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:36px;
+  }
+  .cta-btn{
+    font-family:'IBM Plex Mono';font-size:13px;letter-spacing:0.06em;text-transform:uppercase;
+    background:var(--orange);color:#0A0A0A;font-weight:600;
+    padding:14px 26px;border-radius:2px;text-decoration:none;
+    display:inline-block;border:1px solid var(--orange);
+    transition:all .2s ease;
+  }
+  .cta-btn:hover{background:transparent;color:var(--orange);}
+  .cta-ghost{
+    font-family:'IBM Plex Mono';font-size:13px;letter-spacing:0.06em;text-transform:uppercase;
+    color:var(--muted);padding:14px 4px;text-decoration:none;border-bottom:1px solid var(--line);
+  }
+
+  /* stat band */
+  .stat-band{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    margin-top:70px;
+  }
+  .stat{
+    padding:28px 24px;border-right:1px solid var(--line);
+  }
+  .stat:last-child{border-right:none;}
+  .stat .num{font-family:'Big Shoulders Display';font-weight:800;font-size:clamp(28px,3.4vw,40px);color:var(--text);}
+  .stat .num span{color:var(--orange);}
+  .stat .label{font-family:'IBM Plex Mono';font-size:11px;color:var(--muted-2);text-transform:uppercase;letter-spacing:0.08em;margin-top:6px;}
+
+  /* ---------- TICKER (hazard stripe) ---------- */
+  .ticker-wrap{
+    position:relative;z-index:1;
+    background:repeating-linear-gradient(135deg, var(--panel) 0 22px, #0d0f16 22px 44px);
+    border-bottom:1px solid var(--line);
+    overflow:hidden;padding:16px 0;
+  }
+  .ticker{display:flex;width:max-content;animation:scroll-left 32s linear infinite;}
+  .ticker-wrap:hover .ticker{animation-play-state:paused;}
+  @keyframes scroll-left{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  .tick-item{
+    display:flex;align-items:center;gap:10px;
+    font-family:'IBM Plex Mono';font-size:13px;color:var(--text);
+    text-transform:uppercase;letter-spacing:0.06em;
+    padding:0 34px;white-space:nowrap;
+  }
+  .tick-item svg{width:16px;height:16px;stroke:var(--orange);flex-shrink:0;}
+  .tick-sep{color:var(--muted-2);}
+
+  /* ---------- SECTION SHARED ---------- */
+  section{position:relative;z-index:1;padding:100px 0;}
+  .sec-label{
+    font-family:'IBM Plex Mono';font-size:12px;color:var(--orange);
+    text-transform:uppercase;letter-spacing:0.14em;margin-bottom:16px;
+  }
+  h2.display{font-size:clamp(30px,4.4vw,48px);color:var(--text);line-height:1.02;max-width:760px;}
+  .sec-intro{color:var(--muted);font-size:16px;line-height:1.7;max-width:620px;margin-top:18px;}
+
+  /* ---------- TERMS OF ENGAGEMENT ---------- */
+  .terms-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:1px;
+    background:var(--line);border:1px solid var(--line);margin-top:52px;
+  }
+  .term-card{background:var(--panel);padding:34px;}
+  .term-card .tnum{font-family:'IBM Plex Mono';font-size:12px;color:var(--muted-2);letter-spacing:0.08em;}
+  .term-card h3{font-family:'Big Shoulders Display';font-weight:800;font-size:24px;text-transform:uppercase;color:var(--text);margin:10px 0 12px;}
+  .term-card p{color:var(--muted);font-size:14.5px;line-height:1.65;}
+  .term-card p b{color:var(--ember);font-weight:600;}
+
+  /* fade-up */
+  .fade-up{opacity:0;transform:translateY(24px);transition:opacity .7s ease, transform .7s ease;}
+  .fade-up.visible{opacity:1;transform:translateY(0);}
+
+  /* ---------- REQUIREMENT MAPPING ---------- */
+  .req-row{
+    display:grid;grid-template-columns:1fr 1fr;gap:0;
+    border-top:1px solid var(--line);
+  }
+  .req-row:last-child{border-bottom:1px solid var(--line);}
+  .req-col{padding:26px 30px;}
+  .req-col.left{border-right:1px solid var(--line);}
+  .req-tag{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted-2);margin-bottom:8px;}
+  .req-col.left .req-tag{color:var(--muted-2);}
+  .req-col.right .req-tag{color:var(--orange);}
+  .req-col p{font-size:15px;line-height:1.6;color:var(--text);}
+  .req-col.left p{color:var(--muted);font-style:italic;}
+
+  /* ---------- FIT METRICS ---------- */
+  .metrics-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    background:var(--line);border:1px solid var(--line);margin-top:52px;
+  }
+  .metric{background:var(--panel);padding:30px 22px;text-align:left;}
+  .metric .num{font-family:'Big Shoulders Display';font-weight:900;font-size:clamp(30px,3vw,42px);color:var(--orange);}
+  .metric .desc{font-family:'Space Grotesk';font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5;}
+
+  /* ---------- SIGNATURE PULSE VISUAL ---------- */
+  .pulse-section{padding:100px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel);}
+  .pulse-flex{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  .pulse-copy p{color:var(--muted);font-size:15.5px;line-height:1.75;margin-top:16px;}
+  .pulse-copy p b{color:var(--text);font-weight:600;}
+  .pulse-visual{position:relative;height:280px;display:flex;align-items:center;justify-content:center;}
+  .pulse-visual svg{width:100%;height:100%;}
+
+  /* ---------- WHY FUSE ---------- */
+  .why-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:60px;margin-top:50px;align-items:start;}
+  .why-copy p{color:var(--muted);font-size:15.5px;line-height:1.8;margin-bottom:18px;}
+  .why-copy p b{color:var(--text);font-weight:600;}
+  .why-side{border-left:2px solid var(--orange);padding-left:24px;}
+  .why-side .quote{font-family:'Big Shoulders Display';font-weight:700;font-size:22px;line-height:1.25;color:var(--text);text-transform:none;}
+  .why-side .attr{font-family:'IBM Plex Mono';font-size:12px;color:var(--muted-2);margin-top:14px;text-transform:uppercase;letter-spacing:0.08em;}
+
+  /* ---------- CTA ---------- */
+  .cta-section{padding:120px 0;text-align:left;}
+  .cta-box{
+    border:1px solid var(--line);background:var(--panel);
+    padding:60px 50px;position:relative;overflow:hidden;
+  }
+  .cta-box::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(135deg, rgba(240,67,28,0.05) 0 22px, transparent 22px 44px);
+    pointer-events:none;
+  }
+  .cta-box h2{position:relative;max-width:640px;}
+  .cta-box p{position:relative;color:var(--muted);font-size:16px;margin-top:18px;max-width:520px;line-height:1.6;}
+  .cta-row{position:relative;display:flex;gap:16px;margin-top:34px;flex-wrap:wrap;}
+
+  footer{padding:34px 0;border-top:1px solid var(--line);}
+  .foot-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+  .foot-row span{font-family:'IBM Plex Mono';font-size:11.5px;color:var(--muted-2);letter-spacing:0.06em;text-transform:uppercase;}
+
+  @media (max-width:760px){
+    .stat-band{grid-template-columns:repeat(2,1fr);}
+    .stat:nth-child(2){border-right:none;}
+    .terms-grid{grid-template-columns:1fr;}
+    .req-row{grid-template-columns:1fr;}
+    .req-col.left{border-right:none;border-bottom:1px solid var(--line);}
+    .metrics-grid{grid-template-columns:repeat(2,1fr);}
+    .pulse-flex, .why-grid{grid-template-columns:1fr;}
+    .cta-box{padding:40px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<nav>
+  <div class="nav-tag"><b>PRACHI</b> // FOR FUSE</div>
+  <div class="nav-right">RE: OFFICE OF THE CEO + SAN LEANDRO INTERNSHIP</div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span> Office of the CEO, plus the San Leandro internship</div>
+    <h1 class="display">Master's student with <span>no playbook,</span><br>and no problem with that.</h1>
+    <p class="hero-sub">Izabela, your post about the Office of the CEO role stopped my scroll, and I found Fuse is also hiring interns in San Leandro. I have spent the last two years getting dropped into rooms with <b>no existing process</b> and building the process while everyone else was still asking who owns it. Fusion sounds like the same room, higher voltage.</p>
+    <div class="hero-scope">
+      <a href="#terms" class="cta-btn">Read the terms</a>
+      <a href="#requirements" class="cta-ghost">See the proof &rarr;</a>
+    </div>
+  </div>
+
+  <div class="stat-band">
+    <div class="stat"><div class="num"><span>1&rarr;13</span></div><div class="label">Enterprise accounts scaled, zero playbook, Tesla Semi</div></div>
+    <div class="stat"><div class="num">23</div><div class="label">Campuses migrated to Snowflake / AWS</div></div>
+    <div class="stat"><div class="num">$9M<span>+</span></div><div class="label">In funding evaluated for university leadership</div></div>
+    <div class="stat"><div class="num">83<span>%</span></div><div class="label">Target downtime reduction, predictive fleet platform</div></div>
+  </div>
+</header>
+
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker"></div>
+</div>
+
+<section id="terms" class="fade-up">
+  <div class="wrap">
+    <div class="sec-label">// Terms of engagement</div>
+    <h2 class="display">In the spirit of your own hiring page, here is what you get.</h2>
+    <p class="sec-intro">Fuse does not sell comfort, so I will not sell polish. Here is the honest version of what a program manager who has already worked in a hazardous-voltage environment brings to the Office of the CEO.</p>
+
+    <div class="terms-grid">
+      <div class="term-card">
+        <div class="tnum">01 / NO PLAYBOOK</div>
+        <h3>I build the process, not follow it</h3>
+        <p>At Tesla Semi there was no fleet program to inherit. I scaled it from <b>1 customer to 13</b>, including UPS, FedEx, and PepsiCo, writing the onboarding, pricing, and service workflows as I went.</p>
+      </div>
+      <div class="term-card">
+        <div class="tnum">02 / LOW EGO, HIGH ACCOUNTABILITY</div>
+        <h3>I do the unglamorous work first</h3>
+        <p>Led a 23-campus BI migration end to end, from Oracle and Tableau to Snowflake and AWS. <b>$120K</b> saved in licensing, and I was the one reconciling the ugly data before anyone saw a dashboard.</p>
+      </div>
+      <div class="term-card">
+        <div class="tnum">03 / DIRECT LINE TO LEADERSHIP</div>
+        <h3>My work already reaches the top</h3>
+        <p>Built the Service Leader Scorecard that Tesla leadership adopted for <b>executive OKR reporting</b>, and evaluated $9M+ in funding that changed how a university's executives allocated capital.</p>
+      </div>
+      <div class="term-card">
+        <div class="tnum">04 / MOVES FAST</div>
+        <h3>I ship before the meeting about shipping</h3>
+        <p>Defined requirements and launched an AI chatbot for 270+ students, cutting faculty response time by <b>71%</b>, while carrying a full graduate course load at Purdue.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="requirements">
+  <div class="wrap">
+    <div class="sec-label">// What you asked for, what I bring</div>
+    <h2 class="display">Your post, mapped line by line.</h2>
+
+    <div style="margin-top:50px;border:1px solid var(--line);">
+      <div class="req-row">
+        <div class="req-col left"><div class="req-tag">Your post</div><p>"Recent grads, engineering background preferred."</p></div>
+        <div class="req-col right"><div class="req-tag">My proof</div><p>BS Computer Science, Cal State Sacramento, Magna Cum Laude. Currently completing an MS in Engineering Management at Purdue, researching how generative AI reshapes workplace collaboration.</p></div>
+      </div>
+      <div class="req-row">
+        <div class="req-col left"><div class="req-tag">Your post</div><p>"Not to write code, but to move fast and figure things out without a playbook."</p></div>
+        <div class="req-col right"><div class="req-tag">My proof</div><p>Took Tesla Semi's fleet program from 1 to 13 Fortune 500 customers with no existing process, coordinating across payments, training, and service teams to remove onboarding risk myself.</p></div>
+      </div>
+      <div class="req-row">
+        <div class="req-col left"><div class="req-tag">Your post</div><p>"Low ego. High accountability."</p></div>
+        <div class="req-col right"><div class="req-tag">My proof</div><p>Automated SQL workflows across 40+ ad hoc requests a quarter, cutting turnaround 58%, the kind of work nobody puts on a highlight reel but everybody depends on.</p></div>
+      </div>
+      <div class="req-row">
+        <div class="req-col left"><div class="req-tag">Your post</div><p>"You'll get direct exposure to the CEO and leadership."</p></div>
+        <div class="req-col right"><div class="req-tag">My proof</div><p>Presented a $9M+ funding evaluation directly to university executives that changed how capital was allocated, and built the scorecard Tesla leadership uses for executive OKR tracking.</p></div>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-top:70px;">// I also checked the San Leandro internship listing</div>
+    <h2 class="display" style="font-size:30px;">That posting, mapped too.</h2>
+
+    <div style="margin-top:36px;border:1px solid var(--line);">
+      <div class="req-row">
+        <div class="req-col left"><div class="req-tag">Internship listing</div><p>"University student in engineering program."</p></div>
+        <div class="req-col right"><div class="req-tag">My proof</div><p>BS Computer Science from Cal State Sacramento, now completing an MS in Engineering Management at Purdue.</p></div>
+      </div>
+      <div class="req-row">
+        <div class="req-col left"><div class="req-tag">Internship listing</div><p>"Demonstrated experience working on a team and achieving a common goal."</p></div>
+        <div class="req-col right"><div class="req-tag">My proof</div><p>Coordinated across business operations, IT, construction, and marketing teams at Tesla to take a fleet program from 1 customer to 13, and led a cross-campus team through a 23-campus data migration.</p></div>
+      </div>
+      <div class="req-row">
+        <div class="req-col left"><div class="req-tag">Internship listing</div><p>"Ability and willingness to work from our R&amp;D facility in San Leandro, CA."</p></div>
+        <div class="req-col right"><div class="req-tag">My proof</div><p>Open to relocating anywhere in the US, with a preference for California. I already hold CPT work authorization, so no sponsorship is needed.</p></div>
+      </div>
+      <div class="req-row">
+        <div class="req-col left"><div class="req-tag">Internship listing</div><p>"Hands-on project experience." (preferred)</p></div>
+        <div class="req-col right"><div class="req-tag">My proof</div><p>Built ReadRoom, my own AI platform, from an idea to a shipped product, handling the strategy, the requirements, and the build myself.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="fade-up">
+  <div class="wrap">
+    <div class="sec-label">// Fit, by the numbers</div>
+    <h2 class="display">The receipts.</h2>
+    <div class="metrics-grid">
+      <div class="metric"><div class="num">13</div><div class="desc">Fortune 500 accounts scaled from a single pilot, Tesla Semi</div></div>
+      <div class="metric"><div class="num">$120K</div><div class="desc">Annual BI licensing cost cut through the Snowflake migration</div></div>
+      <div class="metric"><div class="num">71%</div><div class="desc">Faster faculty response time after launching the AI chatbot</div></div>
+      <div class="metric"><div class="num">58%</div><div class="desc">Reduction in quarterly reporting turnaround via SQL automation</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="pulse-section fade-up">
+  <div class="wrap">
+    <div class="pulse-flex">
+      <div class="pulse-copy">
+        <div class="sec-label">// Why Fuse, specifically</div>
+        <h2 class="display" style="font-size:32px;">I have done the unglamorous version of this already.</h2>
+        <p>At Tesla, I was the person coordinating between engineers, customers, and executives on a program that had never existed before. <b>That is the job description on your internship posting too</b>, wearing different hats and taking a program from zero to one, just with a different kind of hardware underneath.</p>
+        <p>I am not applying because fusion sounds exciting, though it does. I am applying because I have already proven I can take on ambiguity and deliver, and a company that asks for exactly that is one I want to work for.</p>
+      </div>
+      <div class="pulse-visual">
+        <svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pulseGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#F0431C" stop-opacity="0"/>
+              <stop offset="50%" stop-color="#FF7A45" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#F0431C" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="140" x2="400" y2="140" stroke="#2A2E3B" stroke-width="1"/>
+          <path id="pulsePath" d="M0,140 L120,140 L145,50 L170,230 L195,140 L400,140" fill="none" stroke="url(#pulseGrad)" stroke-width="2.5"/>
+          <circle id="pulseDot" r="4" fill="#FF7A45">
+            <animateMotion dur="2.4s" repeatCount="indefinite" path="M0,140 L120,140 L145,50 L170,230 L195,140 L400,140"/>
+          </circle>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="sec-label">// Fit check</div>
+    <h2 class="display">Is Fuse for me?</h2>
+    <div class="why-grid">
+      <div class="why-copy">
+        <p>Your own page asks whether Fuse is for the reader. Turning it around: <b>I refuse micromanagement</b> because I have spent two years being handed ambiguity and shipping anyway. <b>I get shit done</b> because a Tesla enterprise rollout and a 23-campus data migration do not leave room for anything else.</p>
+        <p>I am not an engineer by training, and I am not pretending to be one. What I bring is the person who makes sure the work reaches the people who need to see it, on time and without anything falling through the cracks.</p>
+      </div>
+      <div class="why-side">
+        <div class="quote">"Low ego, high accountability" is not a personality trait I'm claiming. It's a track record I can point to.</div>
+        <div class="attr">Prachi, on why she's reaching out</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section fade-up">
+  <div class="wrap">
+    <div class="cta-box">
+      <div class="sec-label">// I'm in</div>
+      <h2 class="display">Let's talk, about the Office of the CEO role or the San Leandro internship.</h2>
+      <p>I would like to be part of what you're building, in either seat. I'm available for a full-time internship now and can transition to full-time shortly after. Happy to send my resume or hop on a call whenever works for you.</p>
+      <div class="cta-row">
+        <a href="mailto:pprachi1510@gmail.com" class="cta-btn">Email me</a>
+        <a href="https://linkedin.com/in/prachi-eva/" class="cta-ghost">LinkedIn &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-row">
+    <span>Prachi &middot; pprachi1510@gmail.com &middot; +1 (916) 937-3509</span>
+    <span>Built for Fuse, not against it</span>
+  </div>
+</footer>
+
+<script>
+  // Ticker content, duplicated for infinite loop
+  const skills = [
+    ["Cross-functional Ops","M4 4h16v16H4z M4 9h16 M9 4v16"],
+    ["Zero-to-One Execution","M13 2 3 14h7l-1 8 10-12h-7z"],
+    ["Stakeholder Management","M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8"],
+    ["Executive Reporting","M3 3v18h18 M7 14l4-4 3 3 5-6"],
+    ["AI Product Strategy","M12 2a5 5 0 0 1 5 5v2a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5z M8 21h8 M12 17v4"],
+    ["Data Systems","M4 6c0-1.1 3.6-2 8-2s8 .9 8 2-3.6 2-8 2-8-.9-8-2z M4 6v6c0 1.1 3.6 2 8 2s8-.9 8-2V6 M4 12v6c0 1.1 3.6 2 8 2s8-.9 8-2v-6"],
+    ["Rapid Prototyping","M12 2 2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5"]
+  ];
+  function iconSvg(path){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+  }
+  const tickerEl = document.getElementById('ticker');
+  let html = '';
+  for(let rep=0; rep<2; rep++){
+    skills.forEach(([label,path])=>{
+      html += `<div class="tick-item">${iconSvg(path)}${label}</div><div class="tick-item tick-sep">//</div>`;
+    });
+  }
+  tickerEl.innerHTML = html;
+
+  // fade-up on scroll
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('visible'); }
+    });
+  }, {threshold:0.15});
+  document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el));
+</script>
+
+</body>
+</html>
